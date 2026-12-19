@@ -3,7 +3,7 @@
   'use strict';
   var D = window.CHART;
   var TABS = [['lines', 'Lines'], ['hand', 'Hand'], ['highrise', 'High-rise'], ['blitz', 'Blitz'], ['supply', 'Supply'], ['calcs', 'Calcs']];
-  var APP_VERSION = '1.1';
+  var APP_VERSION = '1.2';
   var blitzLow = false;
 
   function esc(s) {
@@ -243,7 +243,50 @@
       ]));
   }
 
-  var VIEWS = { lines: lines, hand: hand, highrise: highrise, blitz: blitz, supply: supply, calcs: calcs };
+  // ------------------------------------------------------------ Info (the (i) button)
+  function info() {
+    var groups = {};
+    D.sources.forEach(function (s) { (groups[s.group] = groups[s.group] || []).push(s); });
+    var links = Object.keys(groups).map(function (g) {
+      return '<div class="grp">' + esc(g.toUpperCase()) + '</div>' + groups[g].map(function (s) {
+        var host = s.url.replace(/^https?:\/\//, '').split('/')[0];
+        return '<a class="link" href="' + esc(s.url) + '" target="_blank" rel="noopener"><b>' + esc(s.title) +
+          ' \u2197</b><span>' + esc(s.what) + '</span><small>' + esc(host) + '</small></a>';
+      }).join('');
+    }).join('');
+    return section('L105 PUMPS',
+      '<p>Ladder 105 pump chart. Chart Rev ' + esc(D.rev) + ': the same numbers as the laminated sheet and the Android app. ' +
+      'This page updates itself when you\'re online.</p>' +
+      '<button class="btn dark" data-share>SHARE THE LINK</button>', 'web ' + APP_VERSION) +
+      section('ANDROID APP',
+        '<p id="apk-info" class="grey small">Checking for the latest Android version\u2026</p>' +
+        '<a class="btn" id="apk-link" style="display:none" href="#">DOWNLOAD FOR ANDROID</a>' +
+        '<p class="grey small" style="margin:8px 0 0">After installing, the app updates itself: tap (i), then Check for update. ' +
+        'Android asks you to allow installs from your browser the first time.</p>') +
+      section('SOURCES', '<p class="grey small">Check the numbers yourself: these are the manufacturer and training documents behind them.</p>' +
+        links + '<p class="grey small" style="margin-top:8px">Also used for the hand method, but no longer online: ' +
+        'Golder Ranch FD field hydraulics sheet, Tennessee TFACA friction loss quick skills.</p>', 'tap to open') +
+      section('ABOUT', bullets([
+        ['', 'Every pump pressure is rounded to the nearest 5 psi. Verify with an in-line flowmeter or pitot.'],
+        ['', 'Hose: Key Combat Ready (1\u00be" C ' + D.cHandline + ', 2\u00bd" C ' + D.cBlue + '), from Key\'s own flow test.']
+      ]));
+  }
+  function loadApkInfo() {
+    var p = document.getElementById('apk-info'), a = document.getElementById('apk-link');
+    if (!p) return;
+    fetch('android/latest.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) {
+      if (!r.ok) throw new Error(r.status);
+      return r.json();
+    }).then(function (j) {
+      p.textContent = 'Latest Android version: ' + j.versionName + ' (' + Math.round(j.size / 1024) + ' KB).';
+      a.href = 'android/' + j.apk;
+      a.style.display = 'block';
+    }).catch(function () {
+      p.textContent = 'Couldn\'t check the Android version (offline?). Try again with signal.';
+    });
+  }
+
+  var VIEWS = { lines: lines, hand: hand, highrise: highrise, blitz: blitz, supply: supply, calcs: calcs, info: info };
 
   function footer() {
     return '<footer><div>Rounded to the nearest 5 psi. Verify with an in-line flowmeter or pitot.<br>' +
@@ -281,7 +324,9 @@
     var t = current();
     var top = content.scrollTop;
     content.innerHTML = (t === 'lines' ? installHint() : '') + VIEWS[t]() + footer();
-    sectionLabel.textContent = TABS.filter(function (x) { return x[0] === t; })[0][1].toUpperCase();
+    sectionLabel.textContent = t === 'info' ? 'INFO' : TABS.filter(function (x) { return x[0] === t; })[0][1].toUpperCase();
+    document.getElementById('info').className = 'info' + (t === 'info' ? ' on' : '');
+    if (t === 'info') loadApkInfo();
     Array.prototype.forEach.call(tabs.children, function (b) {
       b.setAttribute('aria-selected', b.getAttribute('data-tab') === t ? 'true' : 'false');
     });
@@ -297,7 +342,15 @@
     var b = e.target.closest('[data-tab]');
     if (b) go(b.getAttribute('data-tab'));
   });
+  document.getElementById('info').addEventListener('click', function () { go(current() === 'info' ? 'lines' : 'info'); });
   content.addEventListener('click', function (e) {
+    if (e.target.closest('[data-share]')) {
+      var text = 'L105 Pumps, the Ladder 105 pump chart. iPhone: open in Safari, tap Share, Add to Home Screen.';
+      var url = location.href.split('#')[0].split('?')[0];
+      if (navigator.share) navigator.share({ title: 'L105 Pumps', text: text, url: url }).catch(function () {});
+      else if (navigator.clipboard) navigator.clipboard.writeText(url).then(function () { alert('Link copied: ' + url); });
+      return;
+    }
     var m = e.target.closest('[data-mode]');
     if (m) { blitzLow = m.getAttribute('data-mode') === 'low'; render(true); return; }
     if (e.target.closest('[data-hint]')) {
@@ -316,6 +369,7 @@
   content.addEventListener('touchend', function (e) {
     var dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy;
     if (Math.abs(dx) < 70 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+    if (current() === 'info') return;
     var i = TABS.map(function (t) { return t[0]; }).indexOf(current());
     if (dx < 0 && i < TABS.length - 1) go(TABS[i + 1][0]);
     if (dx > 0 && i > 0) go(TABS[i - 1][0]);

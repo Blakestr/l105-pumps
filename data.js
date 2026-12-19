@@ -659,6 +659,86 @@ window.CHART = {
    ]
   ]
  ],
+ "sources": [
+  {
+   "group": "Manufacturers",
+   "title": "Key Fire Hose: municipal catalog",
+   "what": "Combat Ready 1¾\" C 6.59, 2½\" C 1.8, \"Know Your Flows\" flow test (PDF, Anderson Process copy)",
+   "url": "https://shop.andersonprocess.com/media/assets/product/documents/key-hose-municipal-catalog.pdf"
+  },
+  {
+   "group": "Manufacturers",
+   "title": "Elkhart Brass: XD nozzle catalog",
+   "what": "Chief XD tip 150 gpm @ 75 psi; XD shutoffs for break-apart smooth bore tips (PDF)",
+   "url": "https://old.elkhartbrass.com/files/aa/downloads/catalog/2022-eb-muni-catalog_XD-nozzles.pdf"
+  },
+  {
+   "group": "Manufacturers",
+   "title": "Akron Brass: ProVenger selectable (Style 1616)",
+   "what": "30-60-95-125-150 gpm @ 100 psi",
+   "url": "https://www.akronbrass.com/provenger-selectable-gallonage-30-150-gpm-100-psi"
+  },
+  {
+   "group": "Manufacturers",
+   "title": "Akron Brass: Assault tip (Style 4824)",
+   "what": "200 / 250 / 300 gpm @ 75 psi",
+   "url": "https://www.akronbrass.com/1-1-2-high-range-assault-tip-with-spinning-teeth"
+  },
+  {
+   "group": "Manufacturers",
+   "title": "TFT: Metro 1 (ME1TO-214)",
+   "what": "185 gpm @ 75 psi, 1½\" inlet",
+   "url": "https://tft.com/product/me1to-214"
+  },
+  {
+   "group": "Manufacturers",
+   "title": "TFT: Blitzfire manual (LIX-630 Rev 22)",
+   "what": "Monitor loss 22 psi @ 500 gpm + 5 straightener; 500 gpm / 175 psi max; smooth bore table (PDF)",
+   "url": "https://webdataapi.tft.com/documents/lix-630_22.pdf"
+  },
+  {
+   "group": "Manufacturers",
+   "title": "TFT: Blitzfire flow chart",
+   "what": "TFT's own pump pressures through 2½\" hose, incl. Max-Force low mode (PDF)",
+   "url": "https://webdataapi.tft.com/documents/Blitzfire_Flow_Chart.pdf"
+  },
+  {
+   "group": "Manufacturers",
+   "title": "TFT: Max-Series nozzle manual (LIM-025 Rev 11)",
+   "what": "Max-Force 100 / 55 psi modes and the pressure-vs-flow curve (PDF)",
+   "url": "https://webdataapi.tft.com/documents/lim-025_11.pdf"
+  },
+  {
+   "group": "Manufacturers",
+   "title": "TFT: Max-Force nozzle page",
+   "what": "100 psi / 55 psi automatic nozzle for the Blitzfire",
+   "url": "https://tft.com/series/max-series-nozzles/"
+  },
+  {
+   "group": "Training references",
+   "title": "Colorado DFPC: driver/operator pumper chart",
+   "what": "Hose coefficients, standpipe and master-stream allowances, 20 psi residual (PDF, IFSTA-based)",
+   "url": "https://cdpsdocs.state.co.us/dfpc/Website2.0/Sections/PQUAT/Proctor/DOPumper%20Chart%20Jan%202020.pdf"
+  },
+  {
+   "group": "Training references",
+   "title": "Box Alarm Training: hand method",
+   "what": "1¾\" hand: tip × 12",
+   "url": "https://www.boxalarmtraining.com/blog/hand-method-friction-loss"
+  },
+  {
+   "group": "Training references",
+   "title": "Fire Engineering: friction loss rules of thumb",
+   "what": "2½\" hand method",
+   "url": "https://www.fireengineering.com/firefighting-equipment/friction-loss-rules-of-thumb/"
+  },
+  {
+   "group": "Training references",
+   "title": "Alabama Fire College: basic pump operations",
+   "what": "Driver/operator manual: 2½\" hand method (PDF)",
+   "url": "https://www.alabamafirecollege.org/wp-content/uploads/basic-pump-operations-instructor-manual-rev-7-29-13.pdf"
+  }
+ ],
  "hand": [
   {
    "label": "Crosslay 1",
