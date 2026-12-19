@@ -1,5 +1,5 @@
 // Offline cache for the L105 Pumps web app. Bump VERSION on every deploy so phones pick up new numbers.
-var VERSION = 'l105-2026-12-19-1';
+var VERSION = 'l105-2026-12-19-2';
 var FILES = ['./', 'index.html', 'app.css', 'app.js', 'data.js', 'manifest.webmanifest',
   'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'];
 

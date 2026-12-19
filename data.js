@@ -658,5 +658,111 @@ window.CHART = {
     ]
    ]
   ]
+ ],
+ "hand": [
+  {
+   "label": "Crosslay 1",
+   "chip": "CL1 150",
+   "color": "yellow",
+   "breakaway": false,
+   "hose": "1¾\"",
+   "finger": 2,
+   "gpm": "150",
+   "where": "middle finger",
+   "math": "3 × 12 = 36.0",
+   "byHand": 130,
+   "chart": 95
+  },
+  {
+   "label": "Yellow breakaway",
+   "chip": "BRK 161",
+   "color": "yellow",
+   "breakaway": true,
+   "hose": "1¾\"",
+   "finger": 2,
+   "gpm": "161",
+   "where": "just past middle",
+   "math": "3.4 × 12 = 40.8",
+   "byHand": 110,
+   "chart": 75
+  },
+  {
+   "label": "Crosslay 2",
+   "chip": "CL2 185",
+   "color": "red",
+   "breakaway": false,
+   "hose": "1¾\"",
+   "finger": 3,
+   "gpm": "185",
+   "where": "ring–pinky",
+   "math": "4.4 × 12 = 52.8",
+   "byHand": 130,
+   "chart": 85
+  },
+  {
+   "label": "Front",
+   "chip": "FRONT 95",
+   "color": "purple",
+   "breakaway": false,
+   "hose": "1¾\"",
+   "finger": 0,
+   "gpm": "95",
+   "where": "thumb",
+   "math": "1 × 12 = 12.0",
+   "byHand": 110,
+   "chart": 105
+  },
+  {
+   "label": "High-rise (outlet)",
+   "chip": "HR 185",
+   "color": "grey",
+   "breakaway": false,
+   "hose": "1¾\"",
+   "finger": 3,
+   "gpm": "185",
+   "where": "ring–pinky",
+   "math": "4.4 × 12 = 52.8",
+   "byHand": 155,
+   "chart": 110
+  },
+  {
+   "label": "Driver's side",
+   "chip": "BLUE 250",
+   "color": "blue",
+   "breakaway": false,
+   "hose": "2½\"",
+   "finger": 2,
+   "gpm": "250",
+   "where": "index–middle",
+   "math": "2.5 × 5 = 12.5",
+   "byHand": 100,
+   "chart": 100
+  },
+  {
+   "label": "Blue breakaway",
+   "chip": "BRK 266",
+   "color": "blue",
+   "breakaway": true,
+   "hose": "2½\"",
+   "finger": 2,
+   "gpm": "266",
+   "where": "index–middle",
+   "math": "2.7 × 5.4 = 14.6",
+   "byHand": 80,
+   "chart": 75
+  },
+  {
+   "label": "Blitzfire, 200' of 3\"",
+   "chip": "BLITZ 500",
+   "color": "grey",
+   "breakaway": false,
+   "hose": "3\"",
+   "finger": -1,
+   "gpm": "500",
+   "where": "no hand: condensed Q",
+   "math": "5² = 25.0",
+   "byHand": 175,
+   "chart": 165
+  }
  ]
 };

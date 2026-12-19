@@ -39,7 +39,8 @@ main > * { max-width: 560px; margin-left: auto; margin-right: auto; }
   padding-bottom: env(safe-area-inset-bottom);
 }
 .tabs button {
-  flex: 1; height: 58px; border: 0; background: none; color: #9a9a9a; font: inherit; font-size: 13px; font-weight: 500;
+  flex: 1; min-width: 0; height: 58px; border: 0; padding: 0; background: none; color: #9a9a9a; font: inherit;
+  font-size: 12px; font-weight: 500; white-space: nowrap; letter-spacing: -0.1px;
   border-top: 3px solid transparent; cursor: pointer;
 }
 .tabs button[aria-selected="true"] { color: #fff; font-weight: 900; border-top-color: var(--accent); }
@@ -62,13 +63,15 @@ li::marker { color: var(--grey); }
 p { margin: 0 0 8px; }
 
 /* ---- line colours ---- */
-.c-yellow { --lc: var(--yellow); --on: #111; }
+.c-yellow { --lc: var(--yellow); --on: #111; --gap: #111; }
 .c-red { --lc: var(--red); --on: #fff; }
 .c-purple { --lc: var(--purple); --on: #fff; }
 .c-blue { --lc: var(--blue); --on: #fff; }
+.c-grey { --lc: #4a4a4a; --on: #fff; }
 .t-yellow { color: var(--t-yellow); } .t-red { color: var(--t-red); }
 .t-purple { color: var(--t-purple); } .t-blue { color: var(--t-blue); }
-.striped { background: repeating-linear-gradient(135deg, var(--lc) 0 5px, #fff 5px 9px) !important; }
+/* Breakaway pattern: stripes in the line colour; black gaps on yellow (white washes out against yellow). */
+.striped { background: repeating-linear-gradient(135deg, var(--lc) 0 5px, var(--gap, #fff) 5px 9px) !important; }
 
 /* ---- Lines tab ---- */
 .lhead { display: flex; padding: 8px 0 4px 22px; font-size: 11px; font-weight: 700; color: var(--grey); }
@@ -95,8 +98,8 @@ p { margin: 0 0 8px; }
 }
 .psi.striped { height: 50px; border: 2px solid var(--lc); }
 .psi.striped span {
-  background: #fff; color: #111; border-radius: 4px; font-size: 28px;
-  width: 62%; height: 74%; display: flex; align-items: center; justify-content: center;
+  background: #fff; color: #111; border-radius: 4px; font-size: 28px; border: 2px solid #111;
+  width: 66%; height: 78%; display: flex; align-items: center; justify-content: center;
 }
 
 /* ---- number tables ---- */
@@ -148,6 +151,40 @@ table.cmp td.used { background: var(--hl) !important; font-weight: 900; font-siz
 .chips small { display: block; font-size: 11px; color: var(--grey); }
 .chips b { font-size: 16px; font-weight: 900; }
 h3 { font-size: 14.5px; margin: 10px 0 2px; font-weight: 900; }
+
+/* ---- Hand tab ---- */
+:root { --skin: #f1ece6; --edge: #9a8f84; }
+@media (prefers-color-scheme: dark) { :root { --skin: #3b3632; --edge: #8a8079; } }
+.hand { width: 100%; height: auto; display: block; margin: 4px 0 2px; }
+.hand .e { stroke: var(--edge); stroke-linecap: round; }
+.hand .s { stroke: var(--skin); stroke-linecap: round; }
+.hand .palm { fill: var(--skin); stroke: var(--edge); stroke-width: 3; }
+.hand .tip { fill: #fff; stroke: #111; stroke-width: 2.4; }
+.hand .base { fill: #111; }
+.hand text { font-weight: 900; text-anchor: middle; dominant-baseline: central; }
+.hand .tipt { fill: #111; font-size: 20px; }
+.hand .baset { fill: #fff; font-size: 18px; }
+.hand .flow { fill: var(--grey); font-size: 18px; font-weight: 700; }
+.fingers { display: grid; grid-template-columns: repeat(5, 1fr); gap: 2px; }
+.fingers div { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.chip { display: inline-block; border-radius: 4px; padding: 3px 6px; font-size: 11px; font-weight: 900; line-height: 1.2;
+  background: var(--lc); color: var(--on); white-space: nowrap; }
+.chip.striped { padding: 3px; border: 1.5px solid var(--lc); }
+.chip.striped span { display: block; background: #fff; color: #111; border-radius: 3px; padding: 1px 4px; }
+.hrow { display: flex; align-items: center; gap: 4px; padding: 6px 4px; border-radius: 6px; }
+.hrow:nth-child(even) { background: var(--zebra); }
+.hrow.head { font-size: 11px; font-weight: 700; color: var(--grey); padding-top: 0; background: none !important; }
+.hrow .l { flex: 1.6; min-width: 0; }
+.hrow .l b { font-size: 13.5px; }
+.hrow .l div { font-size: 11.5px; color: var(--grey); }
+.hrow .m { flex: 1.2; font-size: 12.5px; }
+.hrow .bh { width: 56px; text-align: center; font-size: 18px; font-weight: 900; }
+.hrow .ch { width: 52px; display: flex; justify-content: center; }
+.hrow .head-c { width: 56px; text-align: center; }
+.sw { display: inline-block; width: 10px; height: 10px; border-radius: 2px; background: var(--lc); margin-right: 6px; vertical-align: -1px; }
+.psi.mini { width: 46px; height: 30px; margin: 0; font-size: 17px; border-radius: 5px; }
+.psi.mini.striped { height: 30px; border-width: 1.5px; }
+.psi.mini.striped span { font-size: 14px; border-width: 1.5px; border-radius: 3px; }
 
 /* ---- install hint + footer ---- */
 .hint { background: var(--hl); color: var(--ink); border-radius: 10px; margin: 6px 12px; padding: 10px 12px; display: flex; gap: 10px; align-items: flex-start; font-size: 14px; }

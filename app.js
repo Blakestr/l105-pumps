@@ -2,8 +2,8 @@
 (function () {
   'use strict';
   var D = window.CHART;
-  var TABS = [['lines', 'Lines'], ['highrise', 'High-rise'], ['blitz', 'Blitzfire'], ['supply', 'Supply'], ['calcs', 'Calcs']];
-  var APP_VERSION = '1.0';
+  var TABS = [['lines', 'Lines'], ['hand', 'Hand'], ['highrise', 'High-rise'], ['blitz', 'Blitz'], ['supply', 'Supply'], ['calcs', 'Calcs']];
+  var APP_VERSION = '1.1';
   var blitzLow = false;
 
   function esc(s) {
@@ -46,6 +46,79 @@
     }).join('');
     return '<div class="card"><div class="lhead"><span>LINE</span><span>GPM</span><span>PUMP PSI</span></div>' + rows + '</div>' +
       section('ADJUST', bullets(D.adjust), '', 'accent');
+  }
+
+  // ------------------------------------------------------------ Hand method
+  // Same geometry as the Android app: finger i sits in column i of 5 so the chips line up under it.
+  function handSvg(tips, bases, flows) {
+    var col = 100, h = 300, fw = 46, palmTop = 156, palmBot = 240;
+    var topY = [0, 30, 12, 24, 54];
+    var tT = [50, 108], tR = [135, palmBot - fw * 0.4];
+    var fT = [1, 2, 3, 4].map(function (i) { return [col * (i + 0.5), topY[i] + fw / 2]; });
+    var fB = [1, 2, 3, 4].map(function (i) { return [col * (i + 0.5), palmTop + fw / 2]; });
+    function ln(a, b, cls, wd) {
+      return '<line class="' + cls + '" x1="' + a[0] + '" y1="' + a[1] + '" x2="' + b[0] + '" y2="' + b[1] + '" stroke-width="' + wd + '"/>';
+    }
+    var s = '<svg class="hand" viewBox="0 0 500 ' + h + '" aria-hidden="true">';
+    s += ln(tR, tT, 'e', fw + 6);
+    fB.forEach(function (b, i) { s += ln(b, fT[i], 'e', fw + 6); });
+    s += ln(tR, tT, 's', fw);
+    fB.forEach(function (b, i) { s += ln(b, fT[i], 's', fw); });
+    var pl = col * 1.5 - fw / 2 - 8, pr = col * 4.5 + fw / 2 + 8;
+    s += '<rect class="palm" x="' + pl + '" y="' + palmTop + '" width="' + (pr - pl) + '" height="' + (palmBot - palmTop) + '" rx="26"/>';
+    [tT].concat(fT).forEach(function (c, i) {
+      s += '<circle class="tip" cx="' + c[0] + '" cy="' + c[1] + '" r="19"/><text class="tipt" x="' + c[0] + '" y="' + c[1] + '">' + tips[i] + '</text>';
+    });
+    if (bases) {
+      var tb = [tR[0] + (tT[0] - tR[0]) * 0.45, tR[1] + (tT[1] - tR[1]) * 0.45];
+      [tb].concat([1, 2, 3, 4].map(function (i) { return [col * (i + 0.5), palmTop + 26]; })).forEach(function (c, i) {
+        s += '<circle class="base" cx="' + c[0] + '" cy="' + c[1] + '" r="17"/><text class="baset" x="' + c[0] + '" y="' + c[1] + '">' + bases[i] + '</text>';
+      });
+    }
+    flows.forEach(function (f, i) {
+      s += '<text class="flow" x="' + col * (i + 0.5) + '" y="' + (palmBot + 32) + '">' + esc(f) + '</text>';
+    });
+    return s + '</svg>';
+  }
+  function chip(r) {
+    return r.breakaway
+      ? '<span class="chip striped c-' + r.color + '"><span>' + esc(r.chip) + '</span></span>'
+      : '<span class="chip c-' + r.color + '">' + esc(r.chip) + '</span>';
+  }
+  function fingers(rows) {
+    var cols = ['', '', '', '', ''];
+    rows.forEach(function (r) { if (r.finger >= 0) cols[r.finger] += chip(r); });
+    return '<div class="fingers">' + cols.map(function (c) { return '<div>' + c + '</div>'; }).join('') + '</div>';
+  }
+  function hand() {
+    var one = D.hand.filter(function (r) { return r.hose === '1\u00be"'; });
+    var two = D.hand.filter(function (r) { return r.hose === '2\u00bd"'; });
+    var table = '<div class="hrow head"><div class="l">LINE</div><div class="m">HAND MATH</div><div class="head-c">BY HAND</div><div class="head-c">CHART</div></div>' +
+      D.hand.map(function (r) {
+        return '<div class="hrow"><div class="l"><b><span class="sw c-' + r.color + (r.breakaway ? ' striped' : '') + '"></span>' +
+          esc(r.label) + '</b><div>' + esc(r.gpm) + ' gpm \u00b7 ' + esc(r.hose) + ' \u00b7 ' + esc(r.where) + '</div></div>' +
+          '<div class="m">' + esc(r.math) + '</div><div class="bh">' + r.byHand + '</div>' +
+          '<div class="ch"><div class="psi mini c-' + r.color + (r.breakaway ? ' striped' : '') + '"><span>' + r.chart + '</span></div></div></div>';
+      }).join('');
+    return section('FIREGROUND HAND METHOD',
+      '<p style="margin:0">Mental math for a lay that isn\'t on the chart. The hand assumes textbook hose, so on our Combat Ready ' +
+      '1\u00be" it runs 5 to 45 psi high. Pump the Lines numbers; use the hand for anything else.</p>') +
+      section('1\u00be" HAND', '<b>Friction loss per 100\' = tip \u00d7 12</b>' +
+        handSvg(['1', '2', '3', '4', '5'], null, ['95\u2013100', '125', '150', '175', '200']) + fingers(one) +
+        '<p class="grey small" style="margin:8px 0 0">Thumb 95\u2013100, index 125, middle 150, ring 175, pinky 200 gpm. ' +
+        'Between fingers use the tenth: 161 gpm \u2248 3.4.</p>', '100\u2013200 gpm') +
+      section('2\u00bd" HAND', '<b>Friction loss per 100\' = base \u00d7 tip</b>' +
+        handSvg(['2', '4', '6', '8', '10'], ['1', '2', '3', '4', '5'], ['100', '200', '300', '400', '500']) + fingers(two) +
+        '<p class="grey small" style="margin:8px 0 0">Bases are hundreds of gpm, tips are double. Between fingers use halves: ' +
+        '250 gpm = 2.5 \u00d7 5 = 12.5.</p>', '100\u2013500 gpm') +
+      section('OUR LINES BY HAND', table, 'pump psi') +
+      section('NOTES', bullets([
+        ['3" supply', 'no recognized hand method. Use condensed Q: friction loss per 100\' = Q\u00b2 (Q = gpm \u00f7 100). ' +
+          'The Blitzfire row adds the 25 psi master-stream allowance and 100 psi at the nozzle.'],
+        ['Why the hand runs high', 'it assumes textbook hose. Key Combat Ready flows easier (C ' + D.cHandline + ' on 1\u00be", ' + D.cBlue + ' on 2\u00bd").'],
+        ['Sources', 'Box Alarm Training (1\u00be", tip \u00d7 12); Golder Ranch FD check sheets; Fire Engineering rules of thumb; ' +
+          'Alabama Fire College driver/operator manual; Tennessee TFACA (condensed Q).']
+      ]));
   }
 
   // ------------------------------------------------------------ High-rise
@@ -170,7 +243,7 @@
       ]));
   }
 
-  var VIEWS = { lines: lines, highrise: highrise, blitz: blitz, supply: supply, calcs: calcs };
+  var VIEWS = { lines: lines, hand: hand, highrise: highrise, blitz: blitz, supply: supply, calcs: calcs };
 
   function footer() {
     return '<footer><div>Rounded to the nearest 5 psi. Verify with an in-line flowmeter or pitot.<br>' +
