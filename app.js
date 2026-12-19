@@ -2,8 +2,8 @@
 (function () {
   'use strict';
   var D = window.CHART;
-  var TABS = [['lines', 'Lines'], ['hand', 'Hand'], ['highrise', 'High-rise'], ['blitz', 'Blitz'], ['supply', 'Supply'], ['calcs', 'Calcs']];
-  var APP_VERSION = '1.2';
+  var TABS = [['lines', 'Lines'], ['hand', 'Hand'], ['highrise', 'High-rise'], ['blitz', 'Blitz'], ['supply', 'Supply'], ['calcs', 'Calcs'], ['info', 'Info']];
+  var APP_VERSION = '1.3';
   var blitzLow = false;
 
   function esc(s) {
@@ -234,16 +234,16 @@
         ['', '3" hose has 2\u00bd" couplings. Blue line breaks away to a 1-1/8" smooth bore.'],
         ['Still open', 'flow-test each line with an in-line flowmeter or pitot.']
       ])) +
-      section('SOURCES', bullets([
+      section('SOURCES', '<button class="btn dark" data-go="info">OPEN THE SOURCES (INFO TAB)</button>' + bullets([
         ['Key Fire Hose', 'municipal catalog: Combat Ready coefficients and the "Know Your Flows" test.'],
         ['Elkhart Brass', 'Chief XD 150 gpm @ 75 psi; XD shutoffs for break-apart tips.'],
         ['Akron Brass', 'ProVenger 1616 (30-150 gpm @ 100 psi); Assault 4824 (250 @ 75).'],
         ['TFT', 'Metro 1 ME1TO-214 (185 @ 75); Blitzfire manual LIX-630; Max-Series nozzle manual LIM-025.'],
         ['Colorado DFPC', 'pumper chart (IFSTA-based): coefficients, standpipe and appliance allowances.']
-      ]));
+      ]), 'links on the Info tab');
   }
 
-  // ------------------------------------------------------------ Info (the (i) button)
+  // ------------------------------------------------------------ Info tab: sources, Android app, share
   function info() {
     var groups = {};
     D.sources.forEach(function (s) { (groups[s.group] = groups[s.group] || []).push(s); });
@@ -261,7 +261,7 @@
       section('ANDROID APP',
         '<p id="apk-info" class="grey small">Checking for the latest Android version\u2026</p>' +
         '<a class="btn" id="apk-link" style="display:none" href="#">DOWNLOAD FOR ANDROID</a>' +
-        '<p class="grey small" style="margin:8px 0 0">After installing, the app updates itself: tap (i), then Check for update. ' +
+        '<p class="grey small" style="margin:8px 0 0">After installing, the app updates itself: Info tab, then Check for update. ' +
         'Android asks you to allow installs from your browser the first time.</p>') +
       section('SOURCES', '<p class="grey small">Check the numbers yourself: these are the manufacturer and training documents behind them.</p>' +
         links + '<p class="grey small" style="margin-top:8px">Also used for the hand method, but no longer online: ' +
@@ -313,7 +313,7 @@
   var sectionLabel = document.getElementById('section');
 
   tabs.innerHTML = TABS.map(function (t) {
-    return '<button data-tab="' + t[0] + '" role="tab">' + t[1] + '</button>';
+    return '<button data-tab="' + t[0] + '" role="tab" style="flex-grow:' + (t[1].length + 3) + '">' + t[1] + '</button>';
   }).join('');
 
   function current() {
@@ -324,8 +324,7 @@
     var t = current();
     var top = content.scrollTop;
     content.innerHTML = (t === 'lines' ? installHint() : '') + VIEWS[t]() + footer();
-    sectionLabel.textContent = t === 'info' ? 'INFO' : TABS.filter(function (x) { return x[0] === t; })[0][1].toUpperCase();
-    document.getElementById('info').className = 'info' + (t === 'info' ? ' on' : '');
+    sectionLabel.textContent = TABS.filter(function (x) { return x[0] === t; })[0][1].toUpperCase();
     if (t === 'info') loadApkInfo();
     Array.prototype.forEach.call(tabs.children, function (b) {
       b.setAttribute('aria-selected', b.getAttribute('data-tab') === t ? 'true' : 'false');
@@ -342,8 +341,9 @@
     var b = e.target.closest('[data-tab]');
     if (b) go(b.getAttribute('data-tab'));
   });
-  document.getElementById('info').addEventListener('click', function () { go(current() === 'info' ? 'lines' : 'info'); });
   content.addEventListener('click', function (e) {
+    var g = e.target.closest('[data-go]');
+    if (g) { go(g.getAttribute('data-go')); return; }
     if (e.target.closest('[data-share]')) {
       var text = 'L105 Pumps, the Ladder 105 pump chart. iPhone: open in Safari, tap Share, Add to Home Screen.';
       var url = location.href.split('#')[0].split('?')[0];
@@ -369,7 +369,6 @@
   content.addEventListener('touchend', function (e) {
     var dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy;
     if (Math.abs(dx) < 70 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
-    if (current() === 'info') return;
     var i = TABS.map(function (t) { return t[0]; }).indexOf(current());
     if (dx < 0 && i < TABS.length - 1) go(TABS[i + 1][0]);
     if (dx > 0 && i > 0) go(TABS[i - 1][0]);
@@ -378,7 +377,19 @@
   render(false);
 
   // Works offline after the first visit.
+  // When a new version is deployed, the new service worker takes over and the page reloads once onto it.
   if ('serviceWorker' in navigator && location.protocol === 'https:') {
-    navigator.serviceWorker.register('sw.js').catch(function () { /* offline cache is optional */ });
+    var hadController = !!navigator.serviceWorker.controller, reloaded = false;
+    navigator.serviceWorker.addEventListener('controllerchange', function () {
+      if (!hadController || reloaded) return;
+      reloaded = true;
+      location.reload();
+    });
+    navigator.serviceWorker.register('sw.js').then(function (reg) {
+      // Check for a new version whenever the app comes back to the front.
+      document.addEventListener('visibilitychange', function () {
+        if (document.visibilityState === 'visible') reg.update().catch(function () {});
+      });
+    }).catch(function () { /* offline cache is optional */ });
   }
 })();

@@ -1,10 +1,13 @@
 // Offline cache for the L105 Pumps web app. Bump VERSION on every deploy so phones pick up new numbers.
-var VERSION = 'l105-2026-12-19-3';
+var VERSION = 'l105-2026-12-19-4';
 var FILES = ['./', 'index.html', 'app.css', 'app.js', 'data.js', 'manifest.webmanifest',
   'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'];
 
 self.addEventListener('install', function (e) {
-  e.waitUntil(caches.open(VERSION).then(function (c) { return c.addAll(FILES); }));
+  // cache: 'reload' skips the browser's HTTP cache so a new version never installs old files.
+  e.waitUntil(caches.open(VERSION).then(function (c) {
+    return c.addAll(FILES.map(function (f) { return new Request(f, { cache: 'reload' }); }));
+  }));
   self.skipWaiting();
 });
 
